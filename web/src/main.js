@@ -2,7 +2,8 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/source-serif-4';
 import './style.css';
 import { IND, BY_KEY, CAPAS, FUENTES } from './catalog.js';
-import { fmtK, esc, norm, fmt, css, compact } from './util.js';
+import { fmtK, esc, norm, fmt, css, compact, setNumberLocale } from './util.js';
+import { t, L, U, Dd, lang, setLang, LANGS } from './i18n.js';
 import * as M from './map.js';
 import { initFicha, renderPlace, renderPoint } from './ficha.js';
 import { initExplorer, renderExplorer, renderFuentes } from './explorer.js';
@@ -44,7 +45,7 @@ function writeHash() {
   if (S.view !== 'mapa') p.set('v', S.view);
   if (S.sel.level === 'p' || S.sel.level === 'd') p.set('s', S.sel.level + ':' + S.sel.id);
   else if (S.sel.level === 'pt') p.set('s', `pt:${S.sel.layer}:${S.sel.i}`);
-  try { history.replaceState(null, '', '#' + p.toString()); } catch (e) { /* marco sin historial */ }
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + p.toString()); } catch (e) { /* marco sin historial */ }
 }
 
 function renderIndicators() {
@@ -52,19 +53,19 @@ function renderIndicators() {
   const groups = {};
   for (const i of IND) (groups[i.t] ||= []).push(i);
   const openT = BY_KEY[S.ind]?.t;
-  el.innerHTML = `<label class="ind ${!S.ind ? 'is-on' : ''}"><input type="radio" name="ind" value="" ${!S.ind ? 'checked' : ''}> <span>Sin indicador (mapa físico)</span></label>` +
-    Object.entries(groups).map(([t, is]) => `<details class="group" ${t === openT || (!openT && t === 'Población') ? 'open' : ''}><summary>${esc(t)}</summary>
+  el.innerHTML = `<label class="ind ${!S.ind ? 'is-on' : ''}"><input type="radio" name="ind" value="" ${!S.ind ? 'checked' : ''}> <span>${t('Sin indicador (mapa físico)')}</span></label>` +
+    Object.entries(groups).map(([th, is]) => `<details class="group" ${th === openT || (!openT && th === 'Población') ? 'open' : ''}><summary>${esc(t(th))}</summary>
     ${is.map((i) => {
       const ok = i.lv.includes(S.level);
-      const lvl = i.lv === 'p' ? 'sólo provincias' : i.lv === 'd' ? 'sólo deptos.' : '';
-      return `<label class="ind ${S.ind === i.k ? 'is-on' : ''} ${ok ? '' : 'is-off'}" title="${esc(i.d || i.u)}"><input type="radio" name="ind" value="${i.k}" ${S.ind === i.k ? 'checked' : ''}> <span>${esc(i.l)}</span>${lvl && !ok ? `<span class="lvl">${lvl}</span>` : ''}</label>`;
+      const lvl = i.lv === 'p' ? t('sólo provincias') : i.lv === 'd' ? t('sólo deptos.') : '';
+      return `<label class="ind ${S.ind === i.k ? 'is-on' : ''} ${ok ? '' : 'is-off'}" title="${esc(Dd(i) || U(i))}"><input type="radio" name="ind" value="${i.k}" ${S.ind === i.k ? 'checked' : ''}> <span>${esc(L(i))}</span>${lvl && !ok ? `<span class="lvl">${lvl}</span>` : ''}</label>`;
     }).join('')}</details>`).join('');
   el.querySelectorAll('input[name=ind]').forEach((r) => r.onchange = () => setIndicator(r.value || null));
 }
 function renderLayers() {
   const sw = { localidades: '--pt-localidad', aglomerados: '--pt-pobreza', escuelas: '--pt-escuela-est', universidades: '--pt-univ', centrales: '--div-neg-2', aeropuertos: '--pt-aero', puertos: '--pt-puerto', parques: '--pt-parque', rios: '--ln-rio', rutas: '--ln-ruta', ferrocarriles: '--ln-tren', glaciares: '--line-2', relieve: '--seq-3' };
   const ln = new Set(['rios', 'rutas', 'ferrocarriles']);
-  document.getElementById('lista-capas').innerHTML = CAPAS.map((c) => `<label class="capa" title="Fuente: ${esc(FUENTES[c.s].nombre)}"><input type="checkbox" value="${c.k}" ${S.layers.has(c.k) ? 'checked' : ''}><span class="sw ${ln.has(c.k) ? 'ln' : ''}" style="background:var(${sw[c.k]})"></span>${esc(c.l)}</label>`).join('');
+  document.getElementById('lista-capas').innerHTML = CAPAS.map((c) => `<label class="capa" title="${esc(t('Fuente') + ': ' + t(FUENTES[c.s].nombre))}"><input type="checkbox" value="${c.k}" ${S.layers.has(c.k) ? 'checked' : ''}><span class="sw ${ln.has(c.k) ? 'ln' : ''}" style="background:var(${sw[c.k]})"></span>${esc(t(c.l))}</label>`).join('');
   document.querySelectorAll('#lista-capas input').forEach((cb) => cb.onchange = () => {
     cb.checked ? S.layers.add(cb.value) : S.layers.delete(cb.value);
     M.setLayer(cb.value, cb.checked); writeHash();
@@ -72,15 +73,15 @@ function renderLayers() {
 }
 function renderLegend(br) {
   const el = document.getElementById('legend'); const i = BY_KEY[S.ind];
-  if (!i || !br) { el.innerHTML = `<h3>Mapa físico</h3><p class="u">Relieve, ríos y lagos</p>`; return; }
+  if (!i || !br) { el.innerHTML = `<h3>${t('Mapa físico')}</h3><p class="u">${t('Relieve, ríos y lagos')}</p>`; return; }
   const f = i.f === 'n' ? 'n' : i.f;
   const F = (v) => Math.abs(v) >= 10000 ? compact(v) : fmt(v, f);
   const ticks = br.diverging ? [F(br.min), F(br.center), F(br.max)] : [F(br.min), ...br.cuts.filter((_, k) => k % 2 === 1).map(F), F(br.max)];
-  el.innerHTML = `<h3>${esc(i.l)}</h3><p class="u">${esc(i.u)} · ${S.level === 'd' ? 'por departamento' : 'por provincia'}</p>
+  el.innerHTML = `<h3>${esc(L(i))}</h3><p class="u">${esc(U(i))} · ${t(S.level === 'd' ? 'por departamento' : 'por provincia')}</p>
     <div class="bar">${br.colors.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
     <div class="ticks">${ticks.map((t) => `<span>${t}</span>`).join('')}</div>
-    <div class="nd"><i></i> Sin dato</div>
-    <p class="src">${br.diverging ? 'Colores divergentes alrededor de ' + fmt(br.center, f) + '. ' : 'Clases por cuantiles. '}Fuente: ${esc(FUENTES[i.s].nombre)} (${esc(FUENTES[i.s].anio)}).</p>`;
+    <div class="nd"><i></i> ${t('Sin dato')}</div>
+    <p class="src">${br.diverging ? t('Colores divergentes alrededor de {c}.', { c: fmt(br.center, f) }) : t('Clases por cuantiles.')} ${esc(t('Fuente: {n} ({a}).', { n: t(FUENTES[i.s].nombre), a: t(FUENTES[i.s].anio) }))}</p>`;
 }
 function setIndicator(k) {
   S.ind = k;
@@ -109,11 +110,11 @@ function setView(v) {
 // --- búsqueda ---
 function buildIndex() {
   const idx = [];
-  for (const [id, p] of Object.entries(S.data.provincias)) idx.push({ t: p.nombre, k: id === '02' ? 'Ciudad autónoma' : 'Provincia', go: () => H.openOnMap('p', id), w: 3 });
-  for (const [id, n] of Object.entries(S.data.nombres)) idx.push({ t: n.n, k: `${n.p === '06' ? 'Partido' : n.p === '02' ? 'Comuna' : 'Depto.'} · ${S.data.provincias[n.p].nombre}`, go: () => H.openOnMap('d', id), w: 2 });
-  S.points.loc.forEach((l, i) => idx.push({ t: l[3], k: `Localidad · ${S.data.nombres[l[4]]?.n || ''}`, go: () => { setView('mapa'); if (!S.layers.has('localidades')) { S.layers.add('localidades'); M.setLayer('localidades', true); renderLayers(); } M.flyTo(l[0], l[1], 9); H.selectPoint('localidades', i); }, w: 1, pob: l[2] }));
-  S.points.uni.forEach((u, i) => idx.push({ t: u.n, k: 'Universidad', go: () => { setView('mapa'); if (!S.layers.has('universidades')) { S.layers.add('universidades'); M.setLayer('universidades', true); renderLayers(); } M.flyTo(u.x, u.y, 9); H.selectPoint('universidades', i); }, w: 1 }));
-  S.points.par.forEach((u, i) => idx.push({ t: u.n, k: 'Parque nacional', go: () => { setView('mapa'); if (!S.layers.has('parques')) { S.layers.add('parques'); M.setLayer('parques', true); renderLayers(); } M.flyTo(u.x, u.y, 7); H.selectPoint('parques', i); }, w: 1 }));
+  for (const [id, p] of Object.entries(S.data.provincias)) idx.push({ t: p.nombre, k: t(id === '02' ? 'Ciudad autónoma' : 'Provincia'), go: () => H.openOnMap('p', id), w: 3 });
+  for (const [id, n] of Object.entries(S.data.nombres)) idx.push({ t: n.n, k: `${t(n.p === '06' ? 'Partido' : n.p === '02' ? 'Comuna' : 'Depto.')} · ${S.data.provincias[n.p].nombre}`, go: () => H.openOnMap('d', id), w: 2 });
+  S.points.loc.forEach((l, i) => idx.push({ t: l[3], k: `${t('Localidad')} · ${S.data.nombres[l[4]]?.n || ''}`, go: () => { setView('mapa'); if (!S.layers.has('localidades')) { S.layers.add('localidades'); M.setLayer('localidades', true); renderLayers(); } M.flyTo(l[0], l[1], 9); H.selectPoint('localidades', i); }, w: 1, pob: l[2] }));
+  S.points.uni.forEach((u, i) => idx.push({ t: u.n, k: t('Universidad'), go: () => { setView('mapa'); if (!S.layers.has('universidades')) { S.layers.add('universidades'); M.setLayer('universidades', true); renderLayers(); } M.flyTo(u.x, u.y, 9); H.selectPoint('universidades', i); }, w: 1 }));
+  S.points.par.forEach((u, i) => idx.push({ t: u.n, k: t('Parque nacional'), go: () => { setView('mapa'); if (!S.layers.has('parques')) { S.layers.add('parques'); M.setLayer('parques', true); renderLayers(); } M.flyTo(u.x, u.y, 7); H.selectPoint('parques', i); }, w: 1 }));
   for (const x of idx) x.nt = norm(x.t);
   return idx;
 }
@@ -142,7 +143,40 @@ function wireSearch() {
   inp.onblur = () => setTimeout(close, 100);
 }
 
+// --- idioma ---
+const META = {
+  es: ['Atlas de datos de Argentina · Mapa de datos públicos por provincia y departamento', 'Mapa de consulta con datos públicos de Argentina por provincia, departamento y localidad: población, vivienda, educación, trabajo, agro, energía y territorio, cada dato con su fuente.'],
+  en: ['Argentina Data Atlas · Map of public data by province and department', 'Reference map with public data on Argentina by province, department and locality: population, housing, education, work, agriculture, energy and territory, each figure with its source.'],
+  de: ['Datenatlas Argentinien · Karte öffentlicher Daten nach Provinz und Departamento', 'Nachschlagekarte mit öffentlichen Daten zu Argentinien nach Provinz, Departamento und Ort: Bevölkerung, Wohnen, Bildung, Arbeit, Landwirtschaft, Energie und Gebiet, jeder Wert mit Quelle.'],
+};
+function applyStatic() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  document.title = META[lang][0];
+  document.querySelector('meta[name=description]')?.setAttribute('content', META[lang][1]);
+  for (const side of ['left', 'right']) {
+    const b = document.getElementById('toggle-' + side); if (!b) continue;
+    const open = b.getAttribute('aria-expanded') === 'true';
+    b.querySelector('.sr-only').textContent = t((open ? 'Ocultar ' : 'Mostrar ') + (side === 'left' ? 'indicadores y capas' : 'ficha del lugar'));
+    b.title = b.querySelector('.sr-only').textContent;
+  }
+}
+function changeLang(l) {
+  setLang(l); setNumberLocale(); applyStatic();
+  try { const u = new URL(location.href); if (l === 'es') u.searchParams.delete('lang'); else u.searchParams.set('lang', l); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* marco sin historial */ }
+  renderIndicators(); renderLayers(); renderLegend(M.paint());
+  if (S.sel.level === 'pt') renderPoint(S.sel.layer, S.sel.i);
+  else renderPlace(S.sel.level, S.sel.id);
+  if (S.view === 'explorador') renderExplorer();
+  if (S.view === 'fuentes') renderFuentes();
+  if (S.points) S.index = buildIndex();
+}
+
 async function boot() {
+  setLang(lang); setNumberLocale(); applyStatic();
+  document.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => changeLang(b.dataset.lang));
   const sel = readHash();
   S.data = await fetch(import.meta.env.BASE_URL + 'data/datos.json').then((r) => r.json());
   initFicha(S, H); initExplorer(S, H);
@@ -156,7 +190,7 @@ async function boot() {
     vm.classList.toggle(side + '-closed', !open);
     const b = document.getElementById('toggle-' + side);
     b.setAttribute('aria-expanded', String(open));
-    b.querySelector('.sr-only').textContent = (open ? 'Ocultar ' : 'Mostrar ') + (side === 'left' ? 'indicadores y capas' : 'ficha del lugar');
+    b.querySelector('.sr-only').textContent = t((open ? 'Ocultar ' : 'Mostrar ') + (side === 'left' ? 'indicadores y capas' : 'ficha del lugar'));
     b.title = b.querySelector('.sr-only').textContent;
     try { localStorage.setItem('atlas-panel-' + side, open ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
     setTimeout(M.resize, 0);
@@ -181,7 +215,7 @@ async function boot() {
     renderLegend(M.paint());
   } catch (e) {
     console.error(e);
-    document.getElementById('map').innerHTML = '<p class="map-error">El mapa no pudo cargarse en este navegador (necesita WebGL). Las fichas, el explorador y las fuentes funcionan igual.</p>';
+    document.getElementById('map').innerHTML = `<p class="map-error">${t('El mapa no pudo cargarse en este navegador (necesita WebGL). Las fichas, el explorador y las fuentes funcionan igual.')}</p>`;
     document.getElementById('legend').hidden = true;
   }
   // selección inicial

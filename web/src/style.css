@@ -26,6 +26,7 @@ a { color: var(--accent); }
 .views button { background: none; border: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-2); font-size: var(--t-sm); font-weight: 500; color: var(--ink-2); }
 .views button:hover { background: var(--paper-2); }
 .views button[aria-current='page'] { background: var(--accent); color: var(--accent-ink); }
+.lang-switch button { font-size: var(--t-xs); font-weight: 600; letter-spacing: .04em; padding: var(--s-1) var(--s-2); }
 
 main { height: calc(100% - var(--topbar-h) - var(--footer-h)); }
 .footer { height: var(--footer-h); display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: 0 var(--s-5); border-top: 1px solid var(--line); background: var(--paper); font-size: var(--t-xs); color: var(--ink-2); }
@@ -112,7 +113,7 @@ main { height: calc(100% - var(--topbar-h) - var(--footer-h)); }
 .sec h3 { font-size: var(--t-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-bottom: var(--s-2); padding-bottom: var(--s-1); border-bottom: 1px solid var(--line); }
 .rows { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
 .rows th { text-align: left; font-weight: 400; color: var(--ink-2); padding: 5px var(--s-2) 5px 0; vertical-align: top; }
-.rows td { text-align: right; padding: 5px 0; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: top; }
+.rows td { text-align: right; padding: 5px 0; font-variant-numeric: tabular-nums; vertical-align: top; min-width: 40%; }
 .rows td small { display: block; color: var(--ink-3); font-size: 11px; }
 .rows tr + tr { border-top: 1px solid var(--paper-2); }
 .rows .mapit { background: none; border: 0; padding: 0; color: var(--ink-2); text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }

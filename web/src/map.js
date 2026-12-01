@@ -4,6 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 maplibregl.setWorkerUrl(workerUrl);
 import { BY_KEY } from './catalog.js';
 import { css, breaks, colorFor, fmtK, esc, compact, fmt } from './util.js';
+import { t, L, U } from './i18n.js';
 
 const BASE = import.meta.env.BASE_URL + 'data/';
 let map, S, H, deptosGJ, provGJ;
@@ -52,7 +53,7 @@ export async function initMap(state, handlers) {
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
-  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Datos públicos: ver «Fuentes»' }));
+  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: t('Datos públicos: ver «Fuentes»') }));
   await new Promise((r) => map.on('load', r));
 
   map.addSource('vecinos', { type: 'geojson', data: BASE + 'vecinos.geo.json' });
@@ -180,7 +181,8 @@ function placeAt(e) {
   const li = nearestLocalidad(e.lngLat.lng, e.lngLat.lat);
   return { dep, li };
 }
-function kindOf(p) { return p === '06' ? 'Partido' : p === '02' ? 'Comuna' : 'Departamento'; }
+function kindOf(p) { return t(p === '06' ? 'Partido' : p === '02' ? 'Comuna' : 'Departamento'); }
+function kindLow(p) { return t(p === '06' ? 'partido' : p === '02' ? 'comuna' : 'departamento'); }
 
 function wireEvents() {
   const tip = document.getElementById('tip');
@@ -204,15 +206,15 @@ function wireEvents() {
     const ind = BY_KEY[S.ind];
     const rec = S.level === 'd' ? S.data.deptos[depId] : S.data.provincias[provId];
     const lines = [];
-    if (loc) lines.push(`<b>${esc(loc[3])}</b> · ${fmt(loc[2])} hab.`);
+    if (loc) lines.push(`<b>${esc(loc[3])}</b> · ${fmt(loc[2])} ${t('hab.')}`);
     lines.push(`${loc ? '' : '<b>'}${kindOf(provId)} ${esc(S.data.nombres[depId]?.n || '')}${loc ? '' : '</b>'} · ${esc(S.data.provincias[provId]?.nombre || '')}`);
     if (ind) {
-      const u = (v) => (v != null ? ' ' + esc(ind.u) : '');
+      const u = (v) => (v != null ? ' ' + esc(U(ind)) : '');
       const dv = S.data.deptos[depId]?.[S.ind], pv = S.data.provincias[provId]?.[S.ind];
-      if (ind.lv.includes('d')) lines.push(`${esc(ind.l)}: ${fmtK(S.ind, dv)}${u(dv)}`);
-      if (S.level === 'p' || !ind.lv.includes('d')) lines.push(`<span style="opacity:.75">Provincia: ${fmtK(S.ind, pv)}${u(pv)}</span>`);
+      if (ind.lv.includes('d')) lines.push(`${esc(L(ind))}: ${fmtK(S.ind, dv)}${u(dv)}`);
+      if (S.level === 'p' || !ind.lv.includes('d')) lines.push(`<span style="opacity:.75">${t('Provincia')}: ${fmtK(S.ind, pv)}${u(pv)}</span>`);
     }
-    lines.push(`<span style="opacity:.65">Tocá para ver ${loc ? 'la localidad' : 'el ' + kindOf(provId).toLowerCase()}</span>`);
+    lines.push(`<span style="opacity:.65">${loc ? t('Tocá para ver la localidad') : t('Tocá para ver el {k}', { k: kindLow(provId) })}</span>`);
     show(e, lines.join('<br>'));
   });
   map.on('mouseout', () => { clearHover(); tip.hidden = true; });
@@ -226,12 +228,12 @@ function wireEvents() {
   });
 }
 function pointTip(layer, p) {
-  if (layer === 'localidades') return `<b>${esc(p.n)}</b><br>${fmt(p.pob)} habitantes`;
-  if (layer === 'aglomerados') return `<b>${esc(p.n)}</b><br>Pobreza: ${fmt(p.v, 'd1')} % de las personas`;
-  if (layer === 'centrales') return `<b>${esc(p.n)}</b><br>${esc(p.f)} · ${fmt(p.mw)} MW`;
-  if (layer === 'escuelas') return `<b>${esc(p.n)}</b><br>${p.niv === 1 ? 'Secundaria' : 'Primaria'} · ${p.priv === 1 ? 'privada' : 'estatal'}`;
-  if (layer === 'parques') return `<b>Parque Nacional ${esc(p.n.replace('Parque Nacional ', ''))}</b><br>${fmt(p.km2)} km²`;
-  if (layer === 'aeropuertos') return `<b>${esc(p.n)}</b><br>${esc(p.t)}`;
+  if (layer === 'localidades') return `<b>${esc(p.n)}</b><br>${fmt(p.pob)} ${t('habitantes')}`;
+  if (layer === 'aglomerados') return `<b>${esc(p.n)}</b><br>${t('Pobreza: {v} % de las personas', { v: fmt(p.v, 'd1') })}`;
+  if (layer === 'centrales') return `<b>${esc(p.n)}</b><br>${esc(t(p.f))} · ${fmt(p.mw)} MW`;
+  if (layer === 'escuelas') return `<b>${esc(p.n)}</b><br>${t(p.niv === 1 ? 'Secundaria' : 'Primaria')} · ${t(p.priv === 1 ? 'privada' : 'estatal')}`;
+  if (layer === 'parques') return `<b>${esc(t('Parque Nacional {n}', { n: p.n.replace('Parque Nacional ', '') }))}</b><br>${fmt(p.km2)} km²`;
+  if (layer === 'aeropuertos') return `<b>${esc(p.n)}</b><br>${esc(t(p.t))}`;
   return `<b>${esc(p.n)}</b>`;
 }
 

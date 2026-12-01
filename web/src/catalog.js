@@ -78,12 +78,12 @@ export const IND = [
 
 export const SECTORES = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S'];
 export const SECT_CORTO = {A:'Agro y pesca',B:'Minería y petróleo',C:'Industria',D:'Electricidad y gas',E:'Agua y residuos',F:'Construcción',G:'Comercio',H:'Transporte',I:'Hotelería y gastronomía',J:'Información y comunicaciones',K:'Finanzas',L:'Inmobiliarias',M:'Servicios profesionales',N:'Servicios de apoyo',O:'Administración pública',P:'Enseñanza',Q:'Salud',R:'Cultura y recreación',S:'Otros servicios'};
-for (const s of SECTORES) IND.push({ k: 'sec_' + s, l: SECT_CORTO[s], u: '% del empleo privado registrado', t: T.sect, lv: 'dp', f: 'd1', s: 'cep', d: `Peso de «${SECT_CORTO[s]}» en el empleo privado registrado del lugar.` });
+for (const s of SECTORES) IND.push({ k: 'sec_' + s, l: SECT_CORTO[s], u: '% del empleo privado registrado', t: T.sect, lv: 'dp', f: 'd1', s: 'cep', dt: 'Peso de «{x}» en el empleo privado registrado del lugar.', arg: SECT_CORTO[s] });
 
 export const CULTIVOS = ['Soja','Maíz','Trigo','Girasol','Cebada','Sorgo','Maní','Arroz','Algodón','Poroto'];
-for (const c of CULTIVOS) IND.push({ k: 'agro_' + c, l: 'Producción de ' + c.toLowerCase(), u: 'toneladas', t: T.agro, lv: 'dp', f: 'n', s: 'magyp', scale: 'log' });
+for (const c of CULTIVOS) IND.push({ k: 'agro_' + c, lt: 'Producción de {x}', arg: c, u: 'toneladas', t: T.agro, lv: 'dp', f: 'n', s: 'magyp', scale: 'log' });
 export const FUELS = ['Gas','Hidráulica','Petróleo','Nuclear','Eólica','Carbón','Solar'];
-for (const f of FUELS) IND.push({ k: 'mw_' + f, l: 'Potencia — ' + f.toLowerCase(), u: 'MW', t: T.energia, lv: 'dp', f: 'n', s: 'centrales', scale: 'log' });
+for (const f of FUELS) IND.push({ k: 'mw_' + f, lt: 'Potencia — {x}', arg: f, u: 'MW', t: T.energia, lv: 'dp', f: 'n', s: 'centrales', scale: 'log' });
 
 export const BY_KEY = Object.fromEntries(IND.map(i => [i.k, i]));
 

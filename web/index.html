@@ -8,6 +8,10 @@
   <meta name="author" content="Mapa Bianchi" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://atlas-argentina.vercel.app/" />
+  <link rel="alternate" hreflang="es" href="https://atlas-argentina.vercel.app/" />
+  <link rel="alternate" hreflang="en" href="https://atlas-argentina.vercel.app/?lang=en" />
+  <link rel="alternate" hreflang="de" href="https://atlas-argentina.vercel.app/?lang=de" />
+  <link rel="alternate" hreflang="x-default" href="https://atlas-argentina.vercel.app/" />
   <meta name="theme-color" content="#1d4e5f" />
 
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -17,6 +21,8 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="de_DE" />
   <meta property="og:site_name" content="Atlas de datos de Argentina" />
   <meta property="og:title" content="Atlas de datos de Argentina" />
   <meta property="og:description" content="Población, trabajo, educación, agro, energía y territorio de Argentina en un mapa de consulta, con cada dato y su fuente." />
@@ -34,59 +40,64 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://atlas-argentina.vercel.app/#sitio", "url": "https://atlas-argentina.vercel.app/", "name": "Atlas de datos de Argentina", "inLanguage": "es-AR", "description": "Mapa de consulta con datos públicos de Argentina por provincia, departamento y localidad: población, vivienda, educación, trabajo, agro, energía y territorio, cada dato con su fuente.", "creator": {"@id": "https://atlas-argentina.vercel.app/#autora"}}, {"@type": "Person", "@id": "https://atlas-argentina.vercel.app/#autora", "name": "Mapa Bianchi", "url": "https://mapabianchi.online", "sameAs": ["https://www.linkedin.com/in/mapabianchi/"], "jobTitle": "Diseñadora UX/UI y desarrolladora web"}, {"@type": "Dataset", "name": "Indicadores de Argentina por provincia y departamento", "description": "Población, vivienda, educación, empleo privado registrado por sector, producción agrícola, potencia eléctrica, infraestructura y territorio para las 24 jurisdicciones y 527 departamentos de Argentina, reunidos de fuentes públicas (INDEC, CEP XXI, MAGyP, Ministerio de Educación, NOAA, Natural Earth, WRI, OurAirports, Fundar).", "url": "https://atlas-argentina.vercel.app/", "inLanguage": "es-AR", "creator": {"@id": "https://atlas-argentina.vercel.app/#autora"}, "spatialCoverage": {"@type": "Place", "name": "Argentina"}, "temporalCoverage": "2010/2026", "isAccessibleForFree": true, "keywords": ["Argentina", "datos abiertos", "censo 2022", "departamentos", "provincias", "mapa", "indicadores"]}]}</script>
 </head>
 <body>
-  <a class="skip" href="#main">Saltar al contenido</a>
-  <noscript><p style="padding:16px">El Atlas de datos de Argentina necesita JavaScript. Reúne datos públicos de población, vivienda, educación, trabajo, agro, energía y territorio de las 24 provincias y 527 departamentos del país, cada uno con su fuente. Hecho por <a href="https://mapabianchi.online">Mapa Bianchi</a>.</p></noscript>
+  <a class="skip" href="#main" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <noscript><p style="padding:16px">El Atlas de datos de Argentina necesita JavaScript. Reúne datos públicos de población, vivienda, educación, trabajo, agro, energía y territorio de las 24 provincias y 527 departamentos del país, cada uno con su fuente. Diseñado por <a href="https://mapabianchi.online">Mapa Bianchi</a>.</p></noscript>
   <header class="topbar">
     <div class="brand">
-      <h1>Atlas de datos de Argentina</h1>
-      <p class="brand-sub">Datos públicos por provincia, departamento y localidad</p>
+      <h1 data-i18n="Atlas de datos de Argentina">Atlas de datos de Argentina</h1>
+      <p class="brand-sub" data-i18n="Datos públicos por provincia, departamento y localidad">Datos públicos por provincia, departamento y localidad</p>
     </div>
     <div class="search" role="search">
-      <label for="q" class="sr-only">Buscar provincia, departamento o localidad</label>
-      <input id="q" type="search" placeholder="Buscar provincia, departamento o localidad" autocomplete="off" aria-controls="q-results" aria-expanded="false" />
+      <label for="q" class="sr-only" data-i18n="Buscar provincia, departamento o localidad">Buscar provincia, departamento o localidad</label>
+      <input id="q" type="search" data-i18n-placeholder="Buscar provincia, departamento o localidad" placeholder="Buscar provincia, departamento o localidad" autocomplete="off" aria-controls="q-results" aria-expanded="false" />
       <ul id="q-results" class="search-results" role="listbox" hidden></ul>
     </div>
-    <nav class="views" aria-label="Secciones">
-      <button type="button" data-view="mapa" aria-current="page">Mapa</button>
-      <button type="button" data-view="explorador">Explorador</button>
-      <button type="button" data-view="fuentes">Fuentes</button>
+    <nav class="views" aria-label="Secciones" data-i18n-aria="Secciones">
+      <button type="button" data-view="mapa" aria-current="page" data-i18n="Mapa">Mapa</button>
+      <button type="button" data-view="explorador" data-i18n="Explorador">Explorador</button>
+      <button type="button" data-view="fuentes" data-i18n="Fuentes">Fuentes</button>
     </nav>
+    <div class="seg lang-switch" role="group" aria-label="Idioma" data-i18n-aria="Idioma">
+      <button type="button" data-lang="es" lang="es" title="Español" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
+      <button type="button" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button>
+    </div>
   </header>
 
   <main id="main">
-    <section id="view-mapa" class="view view-mapa" aria-label="Mapa">
-      <aside class="panel panel-capas" id="panel-capas" aria-label="Indicadores y capas del mapa">
+    <section id="view-mapa" class="view view-mapa" aria-label="Mapa" data-i18n-aria="Mapa">
+      <aside class="panel panel-capas" id="panel-capas" aria-label="Indicadores y capas del mapa" data-i18n-aria="Indicadores y capas del mapa">
         <div class="panel-head">
-          <h2 class="panel-title">Qué mostrar</h2>
-          <div class="seg" role="group" aria-label="Nivel geográfico">
-            <button type="button" data-level="p" aria-pressed="true">Provincias</button>
-            <button type="button" data-level="d" aria-pressed="false">Departamentos</button>
+          <h2 class="panel-title" data-i18n="Qué mostrar">Qué mostrar</h2>
+          <div class="seg" role="group" aria-label="Nivel geográfico" data-i18n-aria="Nivel geográfico">
+            <button type="button" data-level="p" aria-pressed="true" data-i18n="Provincias">Provincias</button>
+            <button type="button" data-level="d" aria-pressed="false" data-i18n="Departamentos">Departamentos</button>
           </div>
         </div>
         <div class="panel-body" id="lista-indicadores"></div>
         <div class="panel-foot">
-          <h3 class="group-title">Capas</h3>
+          <h3 class="group-title" data-i18n="Capas">Capas</h3>
           <div id="lista-capas"></div>
         </div>
       </aside>
 
       <div class="map-wrap">
-        <div id="map" role="region" aria-label="Mapa de Argentina"></div>
+        <div id="map" role="region" aria-label="Mapa de Argentina" data-i18n-aria="Mapa de Argentina"></div>
         <div class="legend" id="legend" aria-live="polite"></div>
         <div class="hover-tip" id="tip" hidden></div>
         <button type="button" class="edge-toggle edge-left" id="toggle-left" aria-controls="panel-capas" aria-expanded="true"><span class="sr-only">Ocultar indicadores y capas</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="edge-toggle edge-right" id="toggle-right" aria-controls="ficha" aria-expanded="true"><span class="sr-only">Ocultar ficha del lugar</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
 
-      <aside class="panel panel-ficha" id="ficha" aria-label="Ficha del lugar seleccionado" aria-live="polite"></aside>
+      <aside class="panel panel-ficha" id="ficha" aria-label="Ficha del lugar seleccionado" data-i18n-aria="Ficha del lugar seleccionado" aria-live="polite"></aside>
     </section>
 
-    <section id="view-explorador" class="view view-explorador" aria-label="Explorador de datos" hidden></section>
-    <section id="view-fuentes" class="view view-fuentes" aria-label="Fuentes" hidden></section>
+    <section id="view-explorador" class="view view-explorador" aria-label="Explorador de datos" data-i18n-aria="Explorador de datos" hidden></section>
+    <section id="view-fuentes" class="view view-fuentes" aria-label="Fuentes" data-i18n-aria="Fuentes" hidden></section>
   </main>
   <footer class="footer">
-    <p>Hecho por <a href="https://mapabianchi.online" target="_blank" rel="noopener">Mapa Bianchi</a> · Diseño UX/UI y desarrollo web</p>
-    <p class="footer-src">Datos públicos de INDEC, ministerios nacionales y fuentes abiertas · <button type="button" data-view="fuentes">Ver fuentes</button></p>
+    <p><span data-i18n="Diseñado por">Diseñado por</span> <a href="https://mapabianchi.online" target="_blank" rel="noopener">Mapa Bianchi</a></p>
+    <p class="footer-src"><span data-i18n="Datos públicos de INDEC, ministerios nacionales y fuentes abiertas">Datos públicos de INDEC, ministerios nacionales y fuentes abiertas</span> · <button type="button" data-view="fuentes" data-i18n="Ver fuentes">Ver fuentes</button></p>
   </footer>
   <script type="module" src="/src/main.js"></script>
 </body>

@@ -1,8 +1,15 @@
 import { BY_KEY } from './catalog.js';
+import { locale, lang } from './i18n.js';
 
-const nf0 = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
-const nf1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let nf0, nf1, nf2;
+export function setNumberLocale() {
+  const l = locale();
+  nf0 = new Intl.NumberFormat(l, { maximumFractionDigits: 0 });
+  nf1 = new Intl.NumberFormat(l, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  nf2 = new Intl.NumberFormat(l, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+setNumberLocale();
+const SUF = { es: [' mil M', ' M', ' mil'], en: [' bn', ' M', 'k'], de: [' Mrd.', ' Mio.', ' Tsd.'] };
 
 export function fmt(v, f = 'n') {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
@@ -14,9 +21,10 @@ export function fmtK(k, v) { const i = BY_KEY[k]; return fmt(v, i ? i.f : 'n'); 
 export function compact(v) {
   if (v === null || v === undefined) return '—';
   const a = Math.abs(v);
-  if (a >= 1e9) return nf1.format(v / 1e9) + ' mil M';
-  if (a >= 1e6) return nf1.format(v / 1e6) + ' M';
-  if (a >= 1e4) return nf0.format(v / 1e3) + ' mil';
+  const s = SUF[lang] || SUF.es;
+  if (a >= 1e9) return nf1.format(v / 1e9) + s[0];
+  if (a >= 1e6) return nf1.format(v / 1e6) + s[1];
+  if (a >= 1e4) return nf0.format(v / 1e3) + s[2];
   return nf0.format(v);
 }
 export const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
